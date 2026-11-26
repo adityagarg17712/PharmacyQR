@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login & Portals – PharmacyQR</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --teal: #00897b;
+      --teal-dark: #00574f;
+      --teal-deep: #003d37;
+      --teal-light: #e0f2f0;
+      --teal-mid: #b2dfdb;
+      --amber: #ffb300;
+      --amber-dark: #e65100;
+      --text: #152e28;
+      --muted: #6b9e97;
+      --border: #c8e2de;
+      --bg: #f4faf8;
+      --card: #ffffff;
+      --shadow-sm: 0 2px 12px rgba(0, 137, 123, 0.08);
+      --shadow-md: 0 8px 32px rgba(0, 137, 123, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(0, 55, 50, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .logo-a {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: white;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .logo-a span { color: var(--amber); }
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: white; }
+
+    /* Main Container */
+    .auth-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .auth-card {
+      background: white;
+      width: 100%;
+      max-width: 520px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal-dark) 100%);
+      color: white;
+      padding: 32px 36px 24px;
+      text-align: center;
+    }
+    .auth-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .auth-header p {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 14px;
+    }
+
+    /* Role Tabs */
+    .role-tabs {
+      display: flex;
+      background: #eef7f5;
+      padding: 6px;
+      margin: 20px 28px 0;
+      border-radius: var(--radius-md);
+      gap: 6px;
+    }
+    .role-tab {
+      flex: 1;
+      padding: 12px 10px;
+      text-align: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .role-tab:hover {
+      background: rgba(0, 137, 123, 0.08);
+    }
+    .role-tab.active {
+      background: white;
+      color: var(--teal-deep);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .role-tab .icon { font-size: 16px; }
+
+    /* Card Body */
+    .auth-body {
+      padding: 28px 36px 36px;
+    }
+
+    .role-pane {
+      display: none;
+    }
+    .role-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-deep);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fafdfc;
+      transition: all 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--teal);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.15);
+    }
+
+    /* Patient login subtabs */
+    .subtabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+    .subtab {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .subtab.active {
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+    .subtab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--teal);
+      border-radius: 2px;
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--amber);
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(255, 179, 0, 0.35);
+      margin-top: 8px;
+    }
+    .btn-submit:hover {
+      background: #ffa000;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(255, 179, 0, 0.45);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Demo Fast Login Box */
+    .demo-box {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f0fbf9;
+      border: 1px dashed var(--teal-mid);
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+    .demo-box p {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .demo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-deep);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .demo-chip:hover {
+      background: var(--teal-light);
+      border-color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    /* Alert Message */
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .alert.error {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+      display: block;
+    }
+    .alert.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+      display: block;
+    }
+
+    /* Toggle Register / Login text */
+    .toggle-text {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toggle-text a {
+      color: var(--teal);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toggle-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="index.html" class="logo-a">Pharmacy<span>QR</span></a>
+    <div class="nav-links">
+      <a href="index.html">← Back to Home</a>
+    </div>
+  </header>
+
+  <!-- Auth Card Container -->
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1 id="portal-title">Welcome to PharmacyQR</h1>
+        <p id="portal-subtitle">Select your role to access your personalized portal</p>
+      </div>
+
+      <!-- Segmented Role Selector -->
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="patient" onclick="selectRole('patient')">
+          <span class="icon">👴</span> Patient
+        </button>
+        <button class="role-tab" data-role="caretaker" onclick="selectRole('caretaker')">
+          <span class="icon">🤝</span> Caretaker
+        </button>
+        <button class="role-tab" data-role="pharmacist" onclick="selectRole('pharmacist')">
+          <span class="icon">👨‍⚕️</span> Pharmacist
+        </button>
+      </div>
+
+      <div class="auth-body">
+        <div id="auth-alert" class="alert"></div>
+
+        <!-- ─── 1. PATIENT PORTAL LOGIN ─── -->
+        <div id="pane-patient" class="role-pane active">
+          <div class="subtabs">
+            <button class="subtab active" onclick="switchPatientMode('phone')">By Phone Number</button>
+            <button class="subtab" onclick="switchPatientMode('rx')">By Prescription QR Code</button>
+            <button class="subtab" onclick="switchPatientMode('cred')">Account Login</button>
+          </div>
+
+          <!-- Patient Phone Mode -->
+          <form id="form-patient-phone" onsubmit="handlePatientPhoneLogin(event)">
+            <div class="form-group">
+              <label>Your Registered Phone Number</label>
+              <input type="tel" id="patient-phone-input" placeholder="e.g. 7581853400 or +91 98..." required />
+            </div>
+            <button type="submit" class="btn-submit">View My Medicine Schedule →</button>
+          </form>
+
+          <!-- Patient Rx Code Mode -->
+          <form id="form-patient-rx" style="display:none;" onsubmit="handlePatientRxLogin(event)">
+            <div class="form-group">
+              <label>Prescription Code (from QR)</label>
+              <input type="text" id="patient-rx-input" placeholder="e.g. rx_Y2-9vi1J" required />
+            </div>
+            <button type="submit" class="btn-submit">Load Prescription Schedule →</button>
+          </form>
+
+          <!-- Patient Account Mode -->
+          <form id="form-patient-cred" style="display:none;" onsubmit="handlePatientCredLogin(event)">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="patient-username-input" placeholder="patient" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="patient-password-input" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-submit">Log In to Schedule →</button>
+          </form>
+
+          <!-- Patient Quick Demo -->
+          <div class="demo-box">
+            <p>⚡ Quick 1-Click Demo</p>
+            <button type="button" class="demo-chip" onclick="demoPatientLogin()">
+              <span>👤 Piyush Tyagi (7581853400)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── 2. CARETAKER PORTAL LOGIN & REGISTER ─── -->
+        <div id="pane-caretaker" class="role-pane">
+          <!-- Caretaker Login Form -->
+          <form id="form-caretaker-login" onsubmit="handleCaretakerLogin(event)">
+            <div class="form-group">
+              <label>Username or Email</label>
+              <input type="text" id="caretaker-username" placeholder="e.g. caretaker" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="caretaker-password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-submit">Access Caretaker Dashboard →</button>
+            <div class="toggle-text">
+              Don't have a caretaker account? <a onclick="toggleCaretakerMode('register')">Register here</a>
+            </div>
+          </form>
+
+          <!-- Caretaker Register Form -->
+          <form id="form-caretaker-register" style="display:none;" onsubmit="handleCaretakerRegister(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="reg-name" placeholder="e.g. Sunita Sharma" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number (for WhatsApp Alerts)</label>
+              <input type="tel" id="reg-phone" placeholder="+91 98765 00001" required />
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="reg-email" placeholder="sunita@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Choose Username</label>
+              <input type="text" id="reg-username" placeholder="sunita_care" required />
+            </div>
+            <div class="form-group">
+              <label>Create Password</label>
+              <input type="password" id="reg-password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-submit">Create Caretaker Account →</button>
+            <div class="toggle-text">
+              Already have an account? <a onclick="toggleCaretakerMode('login')">Log in instead</a>
+            </div>
+          </form>
+
+          <!-- Caretaker Quick Demo -->
+          <div class="demo-box">
+            <p>⚡ Quick 1-Click Demo</p>
+            <button type="button" class="demo-chip" onclick="demoCaretakerLogin()">
+              <span>🤝 Sunita Sharma (Caretaker)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── 3. PHARMACIST PORTAL LOGIN ─── -->
+        <div id="pane-pharmacist" class="role-pane">
+          <form id="form-pharmacist-login" onsubmit="handlePharmacistLogin(event)">
+            <div class="form-group">
+              <label>Pharmacist Username</label>
+              <input type="text" id="pharma-username" placeholder="pharmacist" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="pharma-password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-submit">Enter Pharmacy Admin →</button>
+          </form>
+
+          <!-- Pharmacist Quick Demo -->
+          <div class="demo-box">
+            <p>⚡ Quick 1-Click Demo</p>
+            <button type="button" class="demo-chip" onclick="demoPharmacistLogin()">
+              <span>👨‍⚕️ Dr. Ramesh Gupta (Pharmacist)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>PharmacyQR</strong> · Multi-Role Care & Medicine Tracking · © 2026
+  </footer>
+
+  <script>
+    let currentRole = 'patient';
+    let currentPatientMode = 'phone';
+
+    // Parse role from URL query param if present: e.g. login.html?role=caretaker
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRole = urlParams.get('role');
+    if (initialRole && ['patient', 'caretaker', 'pharmacist'].includes(initialRole.toLowerCase())) {
+      selectRole(initialRole.toLowerCase());
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.role-tab').forEach(t => {
+        t.classList.toggle('active', t.getAttribute('data-role') === role);
+      });
+      document.querySelectorAll('.role-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`pane-${role}`).classList.add('active');
+
+      const titleEl = document.getElementById('portal-title');
+      const subtitleEl = document.getElementById('portal-subtitle');
+      clearAlert();
+
+      if (role === 'patient') {
+        titleEl.textContent = 'Patient Schedule Access';
+        subtitleEl.textContent = 'View your prescribed medications, daily timings, and reminders.';
+      } else if (role === 'caretaker') {
+        titleEl.textContent = 'Caretaker Portal';
+        subtitleEl.textContent = 'Monitor loved ones, check dose compliance, request refills & add notes.';
+      } else {
+        titleEl.textContent = 'Pharmacist Dashboard';
+        subtitleEl.textContent = 'Generate prescription QR codes, manage patients & view refill requests.';
+      }
+    }
+
+    function switchPatientMode(mode) {
+      currentPatientMode = mode;
+      const subtabs = document.querySelectorAll('#pane-patient .subtab');
+      subtabs.forEach((st, idx) => {
+        const modes = ['phone', 'rx', 'cred'];
+        st.classList.toggle('active', modes[idx] === mode);
+      });
+      document.getElementById('form-patient-phone').style.display = mode === 'phone' ? 'block' : 'none';
+      document.getElementById('form-patient-rx').style.display = mode === 'rx' ? 'block' : 'none';
+      document.getElementById('form-patient-cred').style.display = mode === 'cred' ? 'block' : 'none';
+      clearAlert();
+    }
+
+    function toggleCaretakerMode(mode) {
+      document.getElementById('form-caretaker-login').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('form-caretaker-register').style.display = mode === 'register' ? 'block' : 'none';
+      clearAlert();
+    }
+
+    function showAlert(msg, isError = true) {
+      const el = document.getElementById('auth-alert');
+      el.className = `alert ${isError ? 'error' : 'success'}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearAlert() {
+      const el = document.getElementById('auth-alert');
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    // ─── Patient Handlers ───
+    async function handlePatientPhoneLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const phone = document.getElementById('patient-phone-input').value.trim();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'patient', phone })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        window.location.href = data.redirect;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function handlePatientRxLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const rx_code = document.getElementById('patient-rx-input').value.trim();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'patient', rx_code })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        window.location.href = data.redirect;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function handlePatientCredLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const username = document.getElementById('patient-username-input').value.trim();
+      const password = document.getElementById('patient-password-input').value.trim();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'patient', username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        window.location.href = data.redirect;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function demoPatientLogin() {
+      switchPatientMode('phone');
+      document.getElementById('patient-phone-input').value = '7581853400';
+      document.getElementById('form-patient-phone').dispatchEvent(new Event('submit'));
+    }
+
+    // ─── Caretaker Handlers ───
+    async function handleCaretakerLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const username = document.getElementById('caretaker-username').value.trim();
+      const password = document.getElementById('caretaker-password').value.trim();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'caretaker', username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        window.location.href = data.redirect;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function handleCaretakerRegister(e) {
+      e.preventDefault();
+      clearAlert();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value.trim();
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'caretaker', name, phone, email, username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+        showAlert("Account created! Redirecting to Caretaker Portal...", false);
+        setTimeout(() => { window.location.href = data.redirect; }, 600);
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function demoCaretakerLogin() {
+      document.getElementById('caretaker-username').value = 'caretaker';
+      document.getElementById('caretaker-password').value = 'caretaker123';
+      document.getElementById('form-caretaker-login').dispatchEvent(new Event('submit'));
+    }
+
+    // ─── Pharmacist Handlers ───
+    async function handlePharmacistLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const username = document.getElementById('pharma-username').value.trim();
+      const password = document.getElementById('pharma-password').value.trim();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'pharmacist', username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        window.location.href = data.redirect;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function demoPharmacistLogin() {
+      document.getElementById('pharma-username').value = 'pharmacist';
+      document.getElementById('pharma-password').value = 'pharmacist123';
+      document.getElementById('form-pharmacist-login').dispatchEvent(new Event('submit'));
+    }
+  </script>
+</body>
+</html>

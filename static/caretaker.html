@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caretaker Dashboard – PharmacyQR</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="caretaker.css" />
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="index.html" class="logo-a">Pharmacy<span>QR</span></a>
+    <div class="user-badge">
+      <span class="role-tag">🤝 Caretaker</span>
+      <span id="caretaker-name-display" class="user-name">Sunita Sharma</span>
+      <a href="/login" class="btn-nav-action">Switch Role</a>
+      <button onclick="handleLogout()" class="btn-nav-action" style="color:var(--red);">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-container">
+
+    <!-- Hero Overview Metrics -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-icon">👥</div>
+        <div class="metric-content">
+          <h4>Linked Patients</h4>
+          <div id="val-total-patients" class="val">0</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📊</div>
+        <div class="metric-content">
+          <h4>Today's Compliance</h4>
+          <div id="val-adherence" class="val">0%</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⏳</div>
+        <div class="metric-content">
+          <h4>Pending Doses</h4>
+          <div id="val-pending-doses" class="val">0</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💊</div>
+        <div class="metric-content">
+          <h4>Refill Requests</h4>
+          <div id="val-active-refills" class="val">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Selector Bar -->
+    <div class="patient-bar">
+      <div class="patient-chips" id="patient-chips-container">
+        <!-- Patient chips rendered dynamically -->
+      </div>
+      <button class="btn-primary" onclick="openLinkPatientModal()">
+        + Link New Patient
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div id="no-patient-state" style="display:none; text-align:center; padding:60px 20px; background:white; border-radius:var(--radius-lg); border:1px solid var(--border);">
+      <div style="font-size:48px; margin-bottom:16px;">🤝</div>
+      <h2 style="font-family:'DM Serif Display',serif; color:var(--teal-deep); margin-bottom:8px;">No Patients Linked Yet</h2>
+      <p style="color:var(--muted); max-width:460px; margin:0 auto 24px;">Link your elderly parent, family member, or patient using their Rx Code or phone number to start monitoring their daily medication.</p>
+      <button class="btn-primary" onclick="openLinkPatientModal()">+ Link Patient Now</button>
+    </div>
+
+    <!-- Active Patient Content -->
+    <div id="active-patient-content">
+
+      <!-- Patient Header Banner -->
+      <div class="patient-card-header">
+        <div>
+          <h2><span id="pt-name">—</span> <span style="font-size:16px; font-weight:normal; opacity:0.85;">(<span id="pt-relationship">Family</span>)</span></h2>
+          <p>
+            📞 <span id="pt-phone">—</span> ·
+            🎂 <span id="pt-age">—</span> ·
+            Prescription: <strong id="pt-rx-code">—</strong> ·
+            <span id="pt-adherence-badge" style="background:rgba(255,255,255,0.25); padding:2px 8px; border-radius:8px; font-weight:600;">Today: 0%</span>
+          </p>
+        </div>
+        <div class="patient-header-actions">
+          <button id="btn-show-qr" class="btn-white">📷 View QR Code</button>
+          <button id="btn-view-schedule" class="btn-white">🔗 Open Schedule Page ↗</button>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+
+        <!-- Left Column: Daily Medication Adherence Timeline -->
+        <div class="left-col">
+          <div class="section-box">
+            <div class="section-box-header">
+              <h3><span>⏰</span> Today's Medicine Timeline & Doses</h3>
+              <span style="font-size:13px; color:var(--muted);">Live Caretaker Sync</span>
+            </div>
+
+            <div id="doses-timeline-container">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Care Diary, Refill Requests & Care Circle -->
+        <div class="right-col">
+
+          <!-- 1. Care Circle & Quick Actions -->
+          <div class="section-box">
+            <div class="section-box-header">
+              <h3><span>🚨</span> Care Circle & SOS</h3>
+            </div>
+            <div class="emergency-grid">
+              <a id="btn-call-patient" href="#" class="emergency-btn">
+                📞 Call Patient
+              </a>
+              <a id="btn-wa-patient" href="#" target="_blank" class="emergency-btn" style="color:#25d366;">
+                💬 WhatsApp
+              </a>
+              <a href="tel:108" class="emergency-btn sos">
+                🚑 Ambulance (108)
+              </a>
+              <a href="tel:102" class="emergency-btn sos">
+                🚨 Medical SOS (102)
+              </a>
+            </div>
+          </div>
+
+          <!-- 2. Care Diary & Vitals Notes -->
+          <div class="section-box">
+            <div class="section-box-header">
+              <h3><span>📝</span> Care Diary & Vitals Log</h3>
+              <span style="font-size:12px; color:var(--muted);">For Doctor / Family</span>
+            </div>
+
+            <form class="note-form" onsubmit="handleAddNote(event)">
+              <textarea id="note-text-input" placeholder="Record daily vitals (e.g. BP 120/80, Sugar 110), symptoms, or meal notes..." required></textarea>
+              <div class="note-form-row">
+                <select id="note-category-select" class="category-select">
+                  <option value="Vitals">🩺 Vitals (BP / Sugar)</option>
+                  <option value="Symptom">⚠️ Symptom / Health</option>
+                  <option value="Diet">🥗 Diet / Appetite</option>
+                  <option value="General">📋 General Care</option>
+                </select>
+                <button type="submit" class="btn-add-note">+ Add Entry</button>
+              </div>
+            </form>
+
+            <div id="care-notes-list" class="notes-list">
+              <!-- Notes rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- 3. Medicine Refills -->
+          <div class="section-box">
+            <div class="section-box-header">
+              <h3><span>📦</span> Prescription Refills</h3>
+              <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openRefillModal()">+ Request</button>
+            </div>
+
+            <div id="refills-list">
+              <!-- Refills rendered dynamically -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ─── MODAL: Link Patient ─── -->
+  <div id="link-patient-modal" class="modal-overlay">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeLinkPatientModal()">×</button>
+      <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:var(--teal-deep); margin-bottom:8px;">Link Patient to Monitor</h3>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:20px;">Enter your loved one's Prescription Code (Rx Code) or Phone Number.</p>
+      <form onsubmit="handleLinkPatientSubmit(event)">
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Rx Code or Phone Number *</label>
+          <input type="text" id="link-query-input" placeholder="e.g. rx_Y2-9vi1J or 7581853400" style="width:100%; padding:12px; border:1.5px solid var(--border); border-radius:var(--radius-sm);" required />
+        </div>
+        <div style="margin-bottom:24px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Your Relationship with Patient</label>
+          <select id="link-rel-select" style="width:100%; padding:12px; border:1.5px solid var(--border); border-radius:var(--radius-sm);">
+            <option value="Daughter">Daughter</option>
+            <option value="Son">Son</option>
+            <option value="Spouse">Spouse / Partner</option>
+            <option value="Mother">Mother</option>
+            <option value="Father">Father</option>
+            <option value="Professional Caregiver">Professional Caregiver / Nurse</option>
+            <option value="Family Member">Family Member</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Link Patient to Dashboard →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── MODAL: Request Refill ─── -->
+  <div id="refill-modal" class="modal-overlay">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeRefillModal()">×</button>
+      <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:var(--teal-deep); margin-bottom:8px;">Request Medicine Refill</h3>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:20px;">The pharmacy will receive this order and prepare it for pickup or delivery.</p>
+      <form onsubmit="handleRefillSubmit(event)">
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Select Medicine</label>
+          <select id="refill-med-select" style="width:100%; padding:12px; border:1.5px solid var(--border); border-radius:var(--radius-sm);"></select>
+        </div>
+        <div style="margin-bottom:24px;">
+          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Notes / Days Remaining</label>
+          <input type="text" id="refill-notes-input" placeholder="e.g. 5 days remaining in pillbox. Need 1 month supply." style="width:100%; padding:12px; border:1.5px solid var(--border); border-radius:var(--radius-sm);" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Send Request to Chemist →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── MODAL: QR Code Preview ─── -->
+  <div id="qr-modal" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;">
+      <button class="modal-close" onclick="closeQrModal()">×</button>
+      <h3 id="qr-modal-label" style="font-family:'DM Serif Display',serif; font-size:20px; color:var(--teal-deep); margin-bottom:16px;">Prescription QR</h3>
+      <img id="qr-modal-image" src="" alt="QR Code" style="width:240px; height:240px; border-radius:8px; border:1px solid var(--border); margin-bottom:16px;" />
+      <p style="font-size:13px; color:var(--muted); margin-bottom:20px;">Scan with any phone camera to instantly open schedule reminders.</p>
+      <button class="btn-primary" onclick="window.print()" style="margin:0 auto;">🖨️ Print QR Code</button>
+    </div>
+  </div>
+
+  <script src="caretaker.js"></script>
+</body>
+</html>
